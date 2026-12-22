@@ -9,8 +9,10 @@
     {
       id: 'simluh',
       nama: 'SIMLUH — Update dari Excel, Cari Petani, Download Poktan & Dashboard',
-      ket: 'Ubah & tambah anggota poktan dari file Cetak Excel, cari nama petani di semua poktan dengan filter kampung, download Cetak Excel anggota semua poktan per desa (ZIP), plus rekap luas lahan per komoditas di halaman Home.',
+      ket: 'Non-aktif: web SIMLUH sudah migrasi ke aplikasi baru, fitur ini tidak relevan lagi. Kode disimpan sebagai arsip; mati secara bawaan.',
       situs: 'https://simluh.pertanian.go.id/',
+      // Non-aktif: mati secara bawaan (bisa dinyalakan manual dari popup). Kode tidak dihapus.
+      nonaktif: true,
     },
     {
       id: 'ebanper',
@@ -52,10 +54,14 @@
 
   const kunci = (id) => `modul.${id}`;
 
-  // Modul aktif secara bawaan sampai dimatikan lewat popup
+  // Nilai bila saklar belum pernah diubah: aktif, kecuali modul bertanda nonaktif (mis. SIMLUH lama).
+  const bawaan = (id) => !(DAFTAR.find((m) => m.id === id) || {}).nonaktif;
+  const nilai = (v, id) => (typeof v === 'boolean' ? v : bawaan(id));
+
+  // Modul aktif secara bawaan sampai dimatikan lewat popup (modul nonaktif: mati sampai dinyalakan)
   async function aktif(id) {
     const v = await chrome.storage.sync.get(kunci(id));
-    return v[kunci(id)] !== false;
+    return nilai(v[kunci(id)], id);
   }
 
   function setAktif(id, nyala) {
@@ -66,7 +72,7 @@
   function pantau(id, cb) {
     aktif(id).then(cb);
     chrome.storage.onChanged.addListener((ubah, area) => {
-      if (area === 'sync' && kunci(id) in ubah) cb(ubah[kunci(id)].newValue !== false);
+      if (area === 'sync' && kunci(id) in ubah) cb(nilai(ubah[kunci(id)].newValue, id));
     });
   }
 

@@ -8,11 +8,18 @@
   const ul = document.getElementById('daftar');
   for (const m of DAFTAR) {
     const li = document.createElement('li');
+    if (m.nonaktif) li.className = 'nonaktif';
 
     const teks = document.createElement('div');
     teks.className = 'teks';
     const nama = document.createElement('strong');
     nama.textContent = m.nama;
+    if (m.nonaktif) {
+      const lencana = document.createElement('em');
+      lencana.className = 'lencana';
+      lencana.textContent = 'Non-aktif';
+      nama.append(' ', lencana);
+    }
     const ket = document.createElement('span');
     ket.textContent = m.ket;
     const buka = document.createElement('a');

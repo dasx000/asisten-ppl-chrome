@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Asisten PPL",
-  "version": "0.15.0",
-  "description": "Alat bantu tidak resmi untuk tugas penyuluh di berbagai aplikasi. Modul: SIMLUH (update anggota poktan dari Excel, download Cetak Excel anggota per desa, cari nama petani di semua poktan dengan filter kampung), e-Banper (kuota program, unduh daftar usulan CPCL dengan filter lanjutan), e-RDKK (cek duplikasi, cek PT, rekap luas lahan, rekap kebutuhan pupuk, status upload poktan, unduh semua PDF cetak), Kelompencapir (buka filter kecamatan di halaman rekap), SSCASN (unduh formasi yang sudah difilter ke Excel, PDF, atau CSV).",
+  "version": "0.16.0",
+  "description": "Alat bantu tidak resmi untuk tugas penyuluh di berbagai aplikasi. Modul: e-RDKK (cek duplikasi, cek PT, rekap luas lahan, rekap kebutuhan pupuk, status upload poktan, unduh semua PDF cetak), e-Banper (kuota program, unduh daftar usulan CPCL dengan filter lanjutan), Kelompencapir (buka filter kecamatan & kabupaten di halaman rekap dan absensi), SSCASN (unduh formasi yang sudah difilter ke Excel, PDF, atau CSV). Modul SIMLUH non-aktif karena SIMLUH sudah migrasi ke aplikasi baru.",
   "icons": {
     "16": "icons/ikon16.png",
     "48": "icons/ikon48.png",

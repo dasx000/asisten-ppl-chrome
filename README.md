@@ -26,7 +26,7 @@ Cukup pasang, login seperti biasa, lalu tombol/kartu bantuan muncul sendiri di h
 | SSCASN | Unduh Formasi | Di Daftar Formasi, unduh formasi yang sudah difilter (ikut filter halaman + filter multi-pilih) ke **Excel**, **PDF**, atau **CSV ringan** (hemat token untuk dianalisis AI). Kolom persyaratan tidak diikutkan |
 
 Semua berjalan di browser dengan akun Anda sendiri: tanpa server, tanpa menyimpan password, dan tidak ada data yang
-dikirim/dihapus sebelum Anda klik konfirmasi. Setiap modul bisa dinyalakan/dimatikan lewat ikon ekstensi di toolbar.
+dikirim/dihapus sebelum Anda klik konfirmasi. Setiap modul bisa dinyalakan/dimatikan lewat ikon ekstensi di toolbar (SIMLUH mati secara bawaan).
 
 > Alat bantu tidak resmi, bukan aplikasi Kementerian Pertanian.
 
@@ -54,7 +54,8 @@ lalu buka `chrome://extensions` dan klik tombol ↻ (Reload) pada Asisten PPL.
 
 > **⚠ Non-aktif:** web SIMLUH saat ini sudah migrasi ke aplikasi baru, sehingga fitur-fitur SIMLUH di bawah ini
 > tidak relevan lagi. Kodenya tetap disimpan di ekstensi sebagai arsip/rujukan, tetapi tidak dipelihara dan
-> kemungkinan besar tidak berfungsi di aplikasi baru.
+> kemungkinan besar tidak berfungsi di aplikasi baru. Sejak v0.16.0 saklar SIMLUH di popup **mati secara bawaan**
+> (diberi label *Non-aktif*); bisa dinyalakan manual bila masih perlu membuka SIMLUH lama.
 
 ### Update dari Excel
 

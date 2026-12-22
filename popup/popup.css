@@ -52,6 +52,11 @@ li {
 .teks span { color: var(--abu); font-size: 12px; }
 .teks a { color: var(--hijau); font-size: 12px; text-decoration: none; justify-self: start; }
 .teks a:hover { text-decoration: underline; }
+li.nonaktif { opacity: .7; border-style: dashed; }
+.lencana {
+  display: inline-block; padding: 0 6px; border-radius: 999px; font: 600 10px/16px system-ui, sans-serif;
+  font-style: normal; color: var(--abu); background: var(--garis); vertical-align: 1px;
+}
 footer { padding: 10px 16px 14px; color: var(--abu); font-size: 11px; border-top: 1px solid var(--garis); }
 
 /* Saklar */
