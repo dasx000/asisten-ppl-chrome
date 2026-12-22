@@ -1,6 +1,6 @@
 # Asisten PPL
 
-Ekstensi Chrome/Edge untuk mempercepat pekerjaan penyuluh pertanian (PPL) di **SIMLUH**, **e-RDKK**, dan **e-Banper**.
+Ekstensi Chrome/Edge untuk mempercepat pekerjaan penyuluh pertanian (PPL) di **SIMLUH**, **e-RDKK**, **e-Banper**, **Kelompencapir**, dan **SSCASN**.
 Cukup pasang, login seperti biasa, lalu tombol/kartu bantuan muncul sendiri di halaman aplikasinya.
 
 ## Fitur singkat
@@ -8,14 +8,20 @@ Cukup pasang, login seperti biasa, lalu tombol/kartu bantuan muncul sendiri di h
 | Aplikasi | Fitur | Fungsi |
 |---|---|---|
 | SIMLUH | Update dari Excel | Ubah/tambah banyak anggota poktan sekaligus dari file Cetak Excel |
+| SIMLUH | Cari Petani | Cari nama (atau NIK / No HP) anggota di semua poktan kecamatan, dengan filter kampung |
 | SIMLUH | Download Poktan | Unduh Cetak Excel anggota semua poktan per desa (1 ZIP) |
 | SIMLUH | Rekap Luas Lahan | Dashboard luas & jumlah petani per komoditas dan per desa |
 | e-RDKK | Cek Duplikasi | Cari data ter-upload 2x di semua status, lalu hapus/batal salinannya |
 | e-RDKK | Cek PT | Pengajuan yang jumlah PT-nya beda dari kebiasaan daerah Anda, batal/hapus massal |
 | e-RDKK | Status Upload | Poktan yang sudah/belum upload RDKK per desa |
 | e-RDKK | Rekap Luas | Luas lahan & luas tanam per desa → poktan → komoditas |
+| e-RDKK | Rekap Pupuk | Rencana kebutuhan pupuk bersubsidi per komoditas & per desa (format rekap kabupaten) |
 | e-RDKK | Unduh Semua PDF | Cetak RDKK semua poktan sekaligus, rapi per desa (1 ZIP) |
 | e-Banper | Kuota Program | Rancangan Pusat, Telah Diajukan & Sisa kuota semua kegiatan |
+| e-Banper | Unduh Usulan CPCL | Semua daftar usulan dengan filter multi-pilih (mis. kecuali Draft & Rejected) ke Excel |
+| Kelompencapir | Filter Kecamatan | Buka filter Kecamatan di halaman Rekap untuk melihat kecamatan lain se-kabupaten |
+| Kelompencapir | Filter Kabupaten | Buka filter Kabupaten di halaman Rekap untuk melihat kabupaten lain se-provinsi (daftar kecamatan menyesuaikan) |
+| SSCASN | Unduh Formasi | Di Daftar Formasi, unduh formasi yang sudah difilter (ikut filter halaman + filter multi-pilih) ke **Excel**, **PDF**, atau **CSV ringan** (hemat token untuk dianalisis AI). Kolom persyaratan tidak diikutkan |
 
 Semua berjalan di browser dengan akun Anda sendiri: tanpa server, tanpa menyimpan password, dan tidak ada data yang
 dikirim/dihapus sebelum Anda klik konfirmasi. Setiap modul bisa dinyalakan/dimatikan lewat ikon ekstensi di toolbar.
@@ -72,6 +78,21 @@ Memperbarui dan menambah anggota poktan di SIMLUH dari file **Cetak Excel**.
 File yang dipakai harus milik poktan yang sedang dibuka. Kolom NIK sebaiknya berformat **Teks** di Excel,
 supaya angkanya tidak rusak menjadi `1,8E+15` atau berakhiran `0000`.
 
+### Cari Petani: cari nama anggota di semua poktan + filter kampung
+
+Di halaman **List Kelompok Tani** muncul kartu **Cari Petani** paling atas (di atas Download Poktan). Kotak *Search* bawaan SIMLUH
+hanya menyaring nama poktan; kartu ini mencari **nama anggota**.
+
+1. Pilih **Kampung** (atau biarkan *Semua kampung*). Pilihan terakhir diingat per kecamatan.
+2. Ketik nama petani. Kata boleh tidak berurutan dan boleh potongan (`sit nur` → SITI NURAINI); huruf besar/kecil & tanda baca diabaikan.
+   Ketik angka (minimal 4 digit) untuk mencari NIK atau No HP.
+3. Hasil: nama, NIK, No HP, poktan (klik untuk membuka daftar anggotanya di tab baru), dan kampung.
+   Label **di 2 poktan** muncul bila NIK yang sama tercatat di lebih dari satu poktan.
+
+- Saat pertama mencari, halaman anggota tiap poktan di kampung terpilih dibaca dulu (4 paralel, hanya GET); hasil muncul sambil berjalan.
+  Setelah itu pencarian instan selama halaman tidak dimuat ulang.
+- Data anggota (berisi NIK) hanya ada di memori tab, tidak disimpan di browser.
+
 ### Download Poktan: Cetak Excel anggota per desa (ZIP)
 
 Di halaman **List Kelompok Tani** (menu Kelompok Tani) muncul kartu **Download Poktan** di atas tabel. Bawaannya tertutup; klik judulnya untuk membuka pilihan desa
@@ -123,6 +144,26 @@ kegiatan satu per satu.
 5. Klik **Rincian** pada kegiatan untuk melihat rincian output, unit cost, dan volume yang diajukan per kabupaten.
 6. Klik **Unduh Excel** untuk menyimpan rekap kuota: lembar **Kuota** (dikelompokkan per subsektor, status berwarna,
    header terkunci, siap filter & cetak A4 lanskap) dan lembar **Ringkasan** per subsektor.
+
+### Unduh Usulan CPCL (Filter Lanjutan)
+
+Filter bawaan Daftar Usulan e-Banper hanya bisa memilih **satu** status, dan beberapa nilai (misalnya Jenis Usulan "-")
+tidak punya pilihan sama sekali. Tombol ini mengambil **semua** usulan di kabupaten akun Anda (semua halaman sekaligus),
+lalu Anda menyaring dengan centang banyak pilihan sebelum mengunduh Excel.
+
+**Cara pakai**
+
+1. Buka menu **Daftar Usulan** (`/penyuluh/daftar-usulan`). Tombol hanya muncul di halaman ini.
+2. Klik **⬇ Unduh Usulan (Filter Lanjutan)** di samping tombol Export Excel bawaan (atau tombol putih di kanan bawah).
+3. Semua usulan diambil otomatis (sekitar 5 detik untuk ±900 usulan).
+4. Pilih cepat status, misalnya **Semua kecuali Draft & Rejected**, **Hanya Verified & Final**, **Hanya Final**, atau **Hanya Rejected**.
+5. Persempit dengan filter rinci (bisa pilih banyak): Status, Jenis Usulan (termasuk "-"), Sumber Usulan, Jenis/Sumber CPCL,
+   Kecamatan, Desa, Subsektor, Kegiatan (RO), Bantuan (Sub Komponen), Komoditas, Eselon I, Hasil Penilaian, dan Polygon.
+   Centang berarti ikut diunduh, hilangkan centang berarti dikecualikan. Angka di tiap pilihan ikut menyesuaikan filter lain.
+6. Klik **Unduh Excel**. Isinya lembar **Usulan** (status berwarna, ada link detail Readiness Criteria), **Ringkasan**
+   (per bantuan dan per kecamatan × status), dan **Filter** (catatan filter yang dipakai).
+
+Hanya membaca tabel Daftar Usulan (GET), tidak pernah mengirim, mengubah, atau menghapus usulan.
 
 ---
 
@@ -212,6 +253,24 @@ beserta jumlah petani.
 - Subtotal per poktan dan per kampung, total, dan ringkasan per komoditas.
 - Nama desa dari master wilayah e-RDKK (`/api/wilayah`, sumber menu Master Data → Wilayah). **Unduh Excel** mengikuti filter yang aktif.
 
+### Rekap Kebutuhan Pupuk Bersubsidi
+
+Di tab **Rekap Luas**, di bawah tabel luas, tampil tabel **Rencana kebutuhan pupuk bersubsidi** per komoditas. Tombol
+**Unduh Rekap Pupuk** membuat Excel dengan format rekap kabupaten:
+
+- Lembar **All KOMODITAS**: satu baris per komoditas (Jumlah Petani (NIK), Luas Tanam, jenis pupuk) + JUMLAH
+  + baris **TOTAL TANPA DOBEL** (jumlah petani sebenarnya, tiap NIK dihitung sekali).
+- **Satu lembar per komoditas** berisi semua desa di kecamatan (desa tanpa data tetap tampil dengan angka 0) + JUMLAH.
+- **Jumlah Petani (NIK)** = NIK unik per komoditas/desa. Baris JUMLAH = `=SUM()` kolom (petani yang menanam >1 komoditas
+  atau terdaftar di >1 desa terhitung lebih dari sekali); jumlah petani sebenarnya ada di baris TOTAL TANPA DOBEL.
+- **Komoditas dinamis** mengikuti data, diurutkan Tanaman Pangan → Hortikultura → Perkebunan, lalu luas tanam terbesar.
+- **Jenis pupuk dinamis**: dideteksi dari kolom API `mt1_…`/`mt2_…`/`mt3_…` (selain komoditas & luas). Pupuk utama
+  (UREA, NPK, NPK FK, ZA, ORGANIK) selalu tampil; pupuk lain (SP-36, POC, atau jenis baru) tampil bila ada isinya.
+  Jenis baru diberi label dari nama kolomnya (mis. `pupuk_hayati` → PUPUK HAYATI).
+- Luas tanam = PT1 + PT2 + PT3 (ha); pupuk = jumlah PT1–PT3 (kg).
+- Kop Kecamatan/Kabupaten diambil dari master wilayah e-RDKK. Baris JUMLAH berupa rumus `=SUM()`.
+- Mengikuti filter yang aktif (desa, poktan, komoditas, status).
+
 ### Unduh Semua PDF (halaman Cetak Data)
 
 Di menu **Cetak Data** muncul kartu **Unduh Semua PDF (ZIP)** di bawah tabel bawaan.
@@ -249,15 +308,19 @@ modules/
     core/api.js          request ke SIMLUH dengan sesi login browser, token CSRF dipasang sendiri
     core/proses.js       alur periksa → kirim untuk mode ubah/tambah
     core/unduhpoktan.js  Download Poktan: urai List Kelompok Tani, unduh Cetak Excel per poktan, susun ZIP
+    core/caripetani.js   Cari Petani: urai daftar anggota poktan, pencocokan nama/NIK/HP, muat paralel
     core/dashboard.js    rekap luas lahan per komoditas dari tabel anggota (ternak dipisah)
     content/panel.js     panel Update dari Excel di daftar anggota (Shadow DOM)
     content/panel.css
     content/unduhpoktan.js / .css  kartu Download Poktan di List Kelompok Tani (Shadow DOM)
+    content/caripetani.js / .css   kartu Cari Petani di List Kelompok Tani (Shadow DOM)
     content/dashboard.js / .css    kartu Rekap Luas Lahan di halaman Home (Shadow DOM)
     test/                test Node (tidak ikut ZIP)
     demo/                pembuat video demo (tidak ikut ZIP)
   ebanper/
-    core/api.js          GET ke /api/cpcl/* e-Banper dengan sesi login browser (hanya baca)
+    core/api.js          GET ke /api/cpcl/* & tabel daftar usulan e-Banper dengan sesi login browser (hanya baca)
+    core/usulan.js       parse tabel Daftar Usulan, filter multi-pilih, susun Excel usulan
+    content/unduhusulan.js  tombol & panel Unduh Usulan (hanya di /penyuluh/daftar-usulan)
     core/kuota.js        telusuri subsektor → bidang → komoditas → kegiatan, ambil volume_summary tiap kegiatan
     core/laporan.js      tata letak Excel: lembar Kuota (per subsektor, warna status) + Ringkasan
     content/panel.js     panel Kuota Program (Shadow DOM), simpanan terakhir di chrome.storage.local

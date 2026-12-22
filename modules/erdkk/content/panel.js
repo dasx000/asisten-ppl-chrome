@@ -31,6 +31,7 @@
     tab: 'up', // up | mt | rekap | dup
     penuh: false, // panel dibesarkan selebar layar
     namaDesa: new Map(), // kode desa → nama
+    wilayah: [], // semua desa wilayah akun (/api/wilayah): { kode, nama, kodeKecamatan, kecamatan, kabupaten }
     fr: { desa: '', poktan: '', status: '', komoditas: '' }, // filter rekap ('' status = aktif)
     fm: { desa: '', poktan: '', status: '', komoditas: '' }, // filter Cek PT
     terbukaMt: null, // poktan yang rinciannya dibuka di Cek PT
@@ -99,6 +100,10 @@
       st.kurang = mentah.kurang || 0;
       st.waktu = new Date().toISOString();
       try { st.poktanMaster = await API.semuaPoktan(); } catch (e) { if (e instanceof API.SesiHabis) throw e; st.poktanMaster = []; }
+      try {
+        st.wilayah = await API.wilayah();
+        for (const w of st.wilayah) st.namaDesa.set(w.kode, w.nama);
+      } catch (e) { if (e instanceof API.SesiHabis) throw e; st.wilayah = []; }
       const desaBelum = [...new Set(st.baris.map((b) => b.desa))].filter((k) => k && !st.namaDesa.has(k));
       if (desaBelum.length) {
         const kec = [...new Set(st.baris.filter((b) => desaBelum.includes(b.desa)).map((b) => b.kecamatan))];
@@ -261,6 +266,7 @@
       return h('footer', { class: 'aksi' },
         h('button', { class: 'utama', type: 'button', disabled: sibuk(), onclick: () => muat() }, sibuk() ? 'Membaca…' : 'Baca ulang data'),
         st.baris.length ? h('button', { class: 'kedua', type: 'button', onclick: unduhRekap }, 'Unduh Excel') : null,
+        st.baris.length ? h('button', { class: 'kedua', type: 'button', onclick: unduhPupuk, title: 'Rekap rencana kebutuhan pupuk bersubsidi: All KOMODITAS + satu sheet per komoditas (per desa)' }, 'Unduh Rekap Pupuk') : null,
         h('p', { class: 'aksi-ket' }, 'Hanya membaca data e-RDKK dengan akun Anda. Data tidak disimpan di browser. ' +
           'Alat bantu tidak resmi, bukan aplikasi Kementerian Pertanian.'));
     }
@@ -430,8 +436,54 @@
             .map((t, i) => h('th', { class: i > 1 ? 'n' : '' }, t)))),
           h('tbody', {}, body),
           h('tfoot', {}, h('tr', {}, h('td', { colspan: 2 }, 'TOTAL'), ...sel1(r.total))))),
+      viewPupuk(),
       h('p', { class: 'diperbarui' }, 'Data dihitung apa adanya, termasuk salinan dobel. Bersihkan dulu lewat tab Cek Duplikasi supaya angkanya tepat.'),
     ];
+  }
+
+  // ─── Rekap rencana kebutuhan pupuk bersubsidi (komoditas dinamis dari data) ──
+  function hitungPupuk() {
+    const baris = R.saringBaris(st.baris, st.fr);
+    let daftarDesa = [];
+    if (st.fr.desa) daftarDesa = [{ kode: st.fr.desa, nama: st.namaDesa.get(st.fr.desa) || `Desa ${st.fr.desa}` }];
+    else if (!st.fr.poktan) {
+      const kec = new Set(st.baris.map((b) => b.kecamatan).filter(Boolean));
+      daftarDesa = st.wilayah.filter((w) => kec.has(w.kodeKecamatan)).map((w) => ({ kode: w.kode, nama: w.nama }));
+    }
+    return R.rekapPupuk(baris, daftarDesa, st.namaDesa, st.fr.komoditas);
+  }
+
+  function infoPupuk() {
+    const kecKode = [...new Set(R.saringBaris(st.baris, st.fr).map((b) => b.kecamatan).filter(Boolean))];
+    const w = (k) => st.wilayah.find((x) => x.kodeKecamatan === k);
+    const kecamatan = kecKode.map((k) => (w(k) && w(k).kecamatan) || k).join(', ');
+    const kab = [...new Set(kecKode.map((k) => w(k) && w(k).kabupaten).filter(Boolean))]
+      .map((x) => x.replace(/^(KAB\.?|KABUPATEN)\s*/i, '').replace(/^KOTA\s+/i, 'KOTA ')).join(', ');
+    return { tahun: st.baris[0] && st.baris[0].tahun, kecamatan, kabupaten: kab, waktu: st.waktu, filterTeks: teksFilterRekap() };
+  }
+
+  function viewPupuk() {
+    const r = hitungPupuk();
+    if (!r.komoditas.length) return null;
+    const sel = (t, nik = t.nik) => [h('td', { class: 'n' }, fmtKg(nik)), h('td', { class: 'n' }, fmtLuas(t.luasTanam)),
+      ...r.kolom.map(([p]) => h('td', { class: 'n' }, fmtKg(t.pupuk[p] || 0)))];
+    return [
+      h('h3', { class: 'sub-judul' }, 'Rencana kebutuhan pupuk bersubsidi (kg)'),
+      h('div', { class: 'tabel-rekap' }, h('table', {},
+        h('thead', {}, h('tr', {}, ['Komoditas', 'Petani (NIK)', 'Luas Tanam (ha)', ...r.kolom.map(([, l]) => l)]
+          .map((t, i) => h('th', { class: i ? 'n' : '' }, t)))),
+        h('tbody', {}, r.komoditas.map((k) => h('tr', {}, h('td', {}, k.komoditas), ...sel(k.total)))),
+        h('tfoot', {}, h('tr', {}, h('td', {}, 'JUMLAH'), ...sel(r.total, r.komoditas.reduce((n, k) => n + k.total.nik, 0)))))),
+      h('p', { class: 'diperbarui' }, `Total tanpa dobel: ${fmtKg(r.tanpaDobel.nik)} petani (NIK). ` +
+        'Baris JUMLAH = penjumlahan kolom, jadi petani yang menanam lebih dari satu komoditas terhitung di tiap komoditasnya.'),
+      h('p', { class: 'diperbarui' }, 'Klik "Unduh Rekap Pupuk" untuk Excel format rekap kabupaten: lembar All KOMODITAS + satu lembar per komoditas berisi semua desa.'),
+    ];
+  }
+
+  function unduhPupuk() {
+    const info = infoPupuk();
+    const nama = `Rekap Kebutuhan Pupuk Bersubsidi ${info.tahun || ''}${info.kecamatan ? ` - ${info.kecamatan}` : ''}`.replace(/[\\/:*?"<>|]/g, '');
+    unduhFile(window.AsistenExcel.buat(L.susunPupuk(info, hitungPupuk())), nama);
   }
 
   // ─── Cek PT per komoditas (jumlah PT dari mayoritas isian) ─────────────────

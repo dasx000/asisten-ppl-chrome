@@ -103,3 +103,40 @@ test('namaDesa: utama /api/wilayah (semua desa), cadangan /api/areas-sub-distric
   const q = await A.namaDesa(['180802'], { fetch: g, desa: ['1808022008'] });
   assert.equal(q.get('1808022008'), 'KOTAWAY');
 });
+
+test('rekapPupuk: komoditas & pupuk dinamis, baris vs NIK unik, semua desa tampil (0), Excel format rekap kabupaten', () => {
+  const nikSama = { farmer_nik: '1808000000000001' };
+  const baris = [
+    b('1808022008', 1, 2, [['PADI', 1, 200, 300], ['PADI', 1, 200, 300]], { mt1_za: 50, mt1_sp36: 0, mt1_poc: 0, ...nikSama }),
+    b('1808022008', 1, 2, [['CABAI', 0.5, 0, 225]], { subsector: 'HORTIKULTURA', mt1_pupuk_hayati: 7 }), // jenis pupuk baru
+    b('1808022001', 3, 2, [['KOPI', 2, 0, 400]], { subsector: 'PERKEBUNAN' }),
+    b('1808022001', 3, 2, [['JAGUNG', 0.5, 150, 200], ['PADI', 0.25, 50, 75]], nikSama), // NIK sama, desa lain, baris campuran
+  ].map(D.normalisasi);
+  assert.ok(D.kunciPupuk({ mt1_commodity: 'X', mt1_planting_area: 1, mt1_urea: 1, mt2_pupuk_hayati: 2, mt1_commodity_id: 3 }).includes('pupuk_hayati'));
+  const desa = [{ kode: '1808022001', nama: 'DATAR BANCONG' }, { kode: '1808022008', nama: 'TANJUNG BULAN' }, { kode: '1808022014', nama: 'SUKAJADI' }];
+  const r = R.rekapPupuk(R.saringBaris(baris, {}), desa, NAMA);
+  assert.deepEqual(r.komoditas.map((k) => k.komoditas), ['PADI', 'JAGUNG', 'CABAI', 'KOPI']);
+  // pupuk utama tampil walau 0, SP-36/POC kosong disembunyikan, pupuk baru yang ada isinya ikut muncul
+  assert.deepEqual(r.kolom.map(([, l]) => l), ['UREA', 'NPK', 'NPK FK', 'ZA', 'ORGANIK', 'PUPUK HAYATI']);
+  const padi = r.komoditas[0];
+  assert.equal(padi.total.baris, 2);
+  assert.equal(padi.total.nik, 1); // dua baris padi milik NIK yang sama
+  assert.equal(padi.total.luasTanam, 2.25);
+  assert.equal(padi.total.pupuk.urea, 450);
+  assert.equal(padi.total.pupuk.za, 50);
+  assert.deepEqual(padi.desa.map((d) => [d.nama, d.baris, d.nik]), [['DATAR BANCONG', 1, 1], ['TANJUNG BULAN', 1, 1], ['SUKAJADI', 0, 0]]);
+  assert.equal(r.total.baris, 5); // baris campuran dihitung di padi & jagung
+  assert.deepEqual(r.tanpaDobel, { baris: 4, nik: 3 });
+  assert.equal(r.komoditas[2].total.pupuk.pupuk_hayati, 7);
+  assert.deepEqual(R.rekapPupuk(baris, desa, NAMA, 'KOPI').komoditas.map((k) => k.komoditas), ['KOPI']);
+  // Excel
+  const sheets = L.susunPupuk({ tahun: 2027, kecamatan: 'KASUI', kabupaten: 'WAY KANAN', filterTeks: 'x' }, r);
+  assert.deepEqual(sheets.map((s) => s.nama), ['All KOMODITAS', 'PADI', 'JAGUNG', 'CABAI', 'KOPI']);
+  const teks = new TextDecoder().decode(X.buat(sheets));
+  assert.match(teks, /REKAP RENCANA KEBUTUHAN PUPUK BERSUBSIDI/);
+  assert.match(teks, /<f>SUM\(B12:B15\)<\/f>/); // JUMLAH NIK = SUM kolom
+  assert.doesNotMatch(teks, /JUMLAH BARIS/); // kolom baris sudah dihapus
+  assert.match(teks, /TOTAL TANPA DOBEL/);
+  assert.match(teks, /PUPUK HAYATI/);
+  assert.match(teks, /: WAY KANAN/);
+});

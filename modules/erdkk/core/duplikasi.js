@@ -9,7 +9,18 @@
   const STATUS_DRAF = 1; // "Belum dikirim ke Korluh" — satu-satunya yang diperiksa fitur bawaan
   const STATUS_KORLUH = 2; // "Menunggu persetujuan Korluh" — masih bisa dibatalkan (tombol Batal bawaan)
   const MT = [1, 2, 3];
+  // Label pupuk yang sudah dikenal; jenis pupuk sendiri dideteksi dinamis dari kolom API mt1_…/mt2_…/mt3_….
   const PUPUK = [['urea', 'Urea'], ['npk', 'NPK'], ['npk_formula', 'NPK Formula'], ['organic', 'Organik'], ['za', 'ZA'], ['sp36', 'SP-36'], ['poc', 'POC']];
+  const BUKAN_PUPUK = /^(commodity|planting_area)$|_(id|name|code)$/;
+  /** Kunci pupuk di satu baris API: semua kolom mt<n>_<kunci> selain komoditas & luas (mis. urea, za, pupuk baru). */
+  function kunciPupuk(x) {
+    const s = new Set(PUPUK.map(([k]) => k).filter((k) => MT.some((i) => `mt${i}_${k}` in x)));
+    for (const k of Object.keys(x)) {
+      const m = /^mt[1-3]_(.+)$/.exec(k);
+      if (m && !BUKAN_PUPUK.test(m[1])) s.add(m[1]);
+    }
+    return [...s];
+  }
 
   const angka = (v) => {
     const n = Number(v);
@@ -48,11 +59,14 @@
       tahun: x.year,
       dibuat: x.created_at || '',
       diubah: x.updated_at || '',
-      mt: MT.map((i) => ({
-        komoditas: teks(x[`mt${i}_commodity`]),
-        luas: angka(x[`mt${i}_planting_area`]),
-        pupuk: Object.fromEntries(PUPUK.map(([k]) => [k, angka(x[`mt${i}_${k}`])])),
-      })),
+      mt: (() => {
+        const kunci = kunciPupuk(x);
+        return MT.map((i) => ({
+          komoditas: teks(x[`mt${i}_commodity`]),
+          luas: angka(x[`mt${i}_planting_area`]),
+          pupuk: Object.fromEntries(kunci.map((k) => [k, angka(x[`mt${i}_${k}`])])),
+        }));
+      })(),
       dikecualikan: dikecualikan(x.status),
       sidik: sidik(x),
     };
@@ -191,7 +205,7 @@
     return m.komoditas ? `${m.komoditas} ${String(m.luas).replace('.', ',')} ha` : '-';
   }
 
-  const api = { STATUS_DRAF, STATUS_KORLUH, PUPUK, ABAIKAN, sidik, dikecualikan, normalisasi, cari, bolehHapus, salinanHapus, semuaSalinanHapus, cekSebelumHapus, bolehBatal, cekSebelumBatal, saring, hitung, daftarWilayah, ringkasMt };
+  const api = { STATUS_DRAF, STATUS_KORLUH, PUPUK, kunciPupuk, ABAIKAN, sidik, dikecualikan, normalisasi, cari, bolehHapus, salinanHapus, semuaSalinanHapus, cekSebelumHapus, bolehBatal, cekSebelumBatal, saring, hitung, daftarWilayah, ringkasMt };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ErdkkDuplikasi = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

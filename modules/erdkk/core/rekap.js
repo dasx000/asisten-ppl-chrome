@@ -95,7 +95,83 @@
     return { desa: daftar(desa), poktan: daftar(poktan), komoditas: [...komoditas].sort().map((k) => ({ id: k, nama: k })), status: [...status].map(([id, nama]) => ({ id, nama })).sort((a, b) => a.id - b.id) };
   }
 
-  const api = { PUPUK_REKAP, perKomoditas, saringBaris, rekap, pilihan };
+  // ─── Rekap rencana kebutuhan pupuk bersubsidi: komoditas → desa ───────────
+  // Jenis pupuk DINAMIS: semua kunci pupuk yang ada di data (dari kolom API mt<n>_<kunci>). Label resmi dipakai bila
+  // dikenal, selain itu dibuat dari nama kolom (pupuk_hayati → PUPUK HAYATI). Kolom yang ditampilkan: pupuk utama
+  // (UREA, NPK, NPK FK, ZA, ORGANIK, sama dengan rekap kabupaten & laporan e-RDKK) bila kolomnya ada di data,
+  // ditambah pupuk lain yang ada isinya. Luas = luas tanam (PT1+PT2+PT3), pupuk = jumlah PT1–PT3 (kg).
+  // Dihitung dua: BARIS (jumlah pengajuan) dan NIK (petani unik). NIK tidak bisa dijumlah antar desa/komoditas.
+  const LABEL_PUPUK = { urea: 'UREA', npk: 'NPK', npk_formula: 'NPK FK', za: 'ZA', organic: 'ORGANIK', sp36: 'SP-36', poc: 'POC' };
+  const PUPUK_UTAMA = ['urea', 'npk', 'npk_formula', 'za', 'organic'];
+  const URUT_PUPUK = ['urea', 'npk', 'npk_formula', 'za', 'organic', 'sp36', 'poc'];
+  const URUT_SUBSEKTOR = ['TANAMAN PANGAN', 'HORTIKULTURA', 'PERKEBUNAN'];
+  const labelPupuk = (k) => LABEL_PUPUK[k] || String(k).replace(/_/g, ' ').toUpperCase();
+  const kosongP = () => ({ baris: 0, nik: new Set(), luasTanam: 0, pupuk: {} });
+
+  /** Satu baris → [{ komoditas, luasTanam, pupuk }] memakai semua kunci pupuk yang ada di baris itu. */
+  function perKomoditasPupuk(b) {
+    const peta = new Map();
+    for (const m of b.mt) {
+      if (!m.komoditas) continue;
+      const k = m.komoditas.toUpperCase();
+      if (!peta.has(k)) peta.set(k, { komoditas: k, luasTanam: 0, pupuk: {} });
+      const x = peta.get(k);
+      x.luasTanam = bulat(x.luasTanam + (m.luas || 0));
+      for (const [p, v] of Object.entries(m.pupuk || {})) x.pupuk[p] = bulat((x.pupuk[p] || 0) + (v || 0));
+    }
+    return [...peta.values()];
+  }
+
+  /**
+   * baris: hasil saringBaris · daftarDesa: [{ kode, nama }] semua desa wilayah (desa tanpa data tetap tampil 0)
+   * namaDesa: Map kode → nama (cadangan) · komoditas: '' semua, atau satu komoditas.
+   * Return { kolom: [[kunci, label]], komoditas: [{ komoditas, subsektor, total, desa: [{ kode, nama, ...total }] }],
+   *          total, tanpaDobel: { baris, nik }, jumlahBaris }
+   * total/desa: { baris, nik, luasTanam, pupuk } — nik = jumlah NIK unik (bukan jumlah dari baris di atasnya).
+   */
+  function rekapPupuk(baris, daftarDesa = [], namaDesa = new Map(), komoditas = '') {
+    const desaPeta = new Map(daftarDesa.map((d) => [d.kode, d.nama]));
+    for (const b of baris) if (b.desa && !desaPeta.has(b.desa)) desaPeta.set(b.desa, namaDesa.get(b.desa) || `Desa ${b.desa}`);
+    const desaUrut = [...desaPeta].map(([kode, nama]) => ({ kode, nama })).sort((a, b) => a.kode.localeCompare(b.kode));
+    const kom = new Map();
+    const total = kosongP();
+    const unikBaris = new Set(), unikNik = new Set();
+    const kunciAda = new Set();
+    const tambahP = (t, x, b) => {
+      t.baris += 1;
+      t.nik.add(b.nik || `#${b.id}`);
+      t.luasTanam = bulat(t.luasTanam + x.luasTanam);
+      for (const [p, v] of Object.entries(x.pupuk)) t.pupuk[p] = bulat((t.pupuk[p] || 0) + v);
+    };
+    for (const b of baris) {
+      for (const m of b.mt) for (const p of Object.keys(m.pupuk || {})) kunciAda.add(p);
+      for (const x of perKomoditasPupuk(b)) {
+        if (komoditas && x.komoditas !== komoditas) continue;
+        if (!kom.has(x.komoditas)) kom.set(x.komoditas, { komoditas: x.komoditas, subsektor: (b.subsektor || '').toUpperCase(), total: kosongP(), desa: new Map() });
+        const k = kom.get(x.komoditas);
+        if (!k.desa.has(b.desa)) k.desa.set(b.desa, kosongP());
+        for (const t of [k.desa.get(b.desa), k.total, total]) tambahP(t, x, b);
+        unikBaris.add(b.id != null ? String(b.id) : b);
+        unikNik.add(b.nik || `#${b.id}`);
+      }
+    }
+    const jadi = (t) => ({ ...t, nik: t.nik.size });
+    const urutP = (a, b) => {
+      const ia = URUT_PUPUK.indexOf(a), ib = URUT_PUPUK.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+    };
+    const kolom = [...kunciAda]
+      .filter((p) => PUPUK_UTAMA.includes(p) || (total.pupuk[p] || 0) > 0)
+      .sort(urutP)
+      .map((p) => [p, labelPupuk(p)]);
+    const posisi = (s) => { const i = URUT_SUBSEKTOR.indexOf(s); return i < 0 ? URUT_SUBSEKTOR.length : i; };
+    const daftar = [...kom.values()]
+      .sort((a, b) => posisi(a.subsektor) - posisi(b.subsektor) || b.total.luasTanam - a.total.luasTanam || a.komoditas.localeCompare(b.komoditas))
+      .map((k) => ({ ...k, total: jadi(k.total), desa: desaUrut.map((d) => ({ ...d, ...jadi(k.desa.get(d.kode) || kosongP()) })) }));
+    return { kolom, komoditas: daftar, total: jadi(total), tanpaDobel: { baris: unikBaris.size, nik: unikNik.size }, jumlahBaris: baris.length };
+  }
+
+  const api = { PUPUK_REKAP, PUPUK_UTAMA, labelPupuk, perKomoditas, perKomoditasPupuk, saringBaris, rekap, rekapPupuk, pilihan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ErdkkRekap = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

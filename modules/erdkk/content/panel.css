@@ -257,3 +257,6 @@ button.hapus.besar:hover:not(:disabled) { background: var(--danger-active); }
   .tab-utama { padding: 0 16px; gap: 16px; }
   .filter-rekap, .filter-rekap.tiga, .filter-baris { grid-template-columns: 1fr 1fr; }
 }
+
+/* Rekap pupuk bersubsidi */
+.sub-judul { margin: 18px 0 8px; font-size: 14px; font-weight: 600; color: var(--gray-900); }

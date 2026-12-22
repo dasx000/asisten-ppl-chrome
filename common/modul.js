@@ -8,14 +8,14 @@
   const DAFTAR = [
     {
       id: 'simluh',
-      nama: 'SIMLUH — Update dari Excel, Download Poktan & Dashboard',
-      ket: 'Ubah & tambah anggota poktan dari file Cetak Excel, download Cetak Excel anggota semua poktan per desa (ZIP), plus rekap luas lahan per komoditas di halaman Home.',
+      nama: 'SIMLUH — Update dari Excel, Cari Petani, Download Poktan & Dashboard',
+      ket: 'Ubah & tambah anggota poktan dari file Cetak Excel, cari nama petani di semua poktan dengan filter kampung, download Cetak Excel anggota semua poktan per desa (ZIP), plus rekap luas lahan per komoditas di halaman Home.',
       situs: 'https://simluh.pertanian.go.id/',
     },
     {
       id: 'ebanper',
-      nama: 'e-Banper — Kuota Program',
-      ket: 'Lihat Rancangan Pusat, Telah Diajukan, dan Sisa kuota semua kegiatan di kabupaten Anda sekaligus.',
+      nama: 'e-Banper — Kuota Program & Unduh Usulan',
+      ket: 'Lihat Rancangan Pusat, Telah Diajukan, dan Sisa kuota semua kegiatan sekaligus, plus unduh semua daftar usulan CPCL dengan filter multi-pilih (mis. semua kecuali Draft & Rejected).',
       situs: 'https://ebanper.pertanian.go.id/penyuluh/dashboard',
     },
     {
@@ -23,6 +23,30 @@
       nama: 'e-RDKK — Status Upload, Cek PT, Rekap Luas & Duplikasi',
       ket: 'Cari data dobel di semua status, pengajuan yang jumlah PT-nya beda dari mayoritas daerah Anda (batal/hapus massal), rekap luas lahan, dan poktan yang belum upload.',
       situs: 'https://erdkk25.pertanian.go.id/pengajuan',
+    },
+    {
+      id: 'kelompencapir',
+      nama: 'Kelompencapir — Filter Kecamatan',
+      ket: 'Buka kunci filter Kecamatan di halaman Rekap supaya bisa melihat kecamatan lain di kabupaten yang sama.',
+      situs: 'https://survey.pertanian.go.id/kelompencapir/rekap',
+    },
+    {
+      id: 'kelompencapirkab',
+      nama: 'Kelompencapir — Filter Kabupaten',
+      ket: 'Buka kunci filter Kabupaten di halaman Rekap supaya bisa melihat kabupaten lain di provinsi yang sama (daftar kecamatan ikut menyesuaikan).',
+      situs: 'https://survey.pertanian.go.id/kelompencapir/rekap',
+    },
+    {
+      id: 'kelompencapirabsen',
+      nama: 'Kelompencapir (Absensi) — Filter Kabupaten & Kecamatan',
+      ket: 'Di halaman Absensi, buka kunci filter Kabupaten & Kecamatan lalu paksa tabel memuat ulang sesuai pilihan (halaman ini mengunci query ke wilayah sendiri).',
+      situs: 'https://survey.pertanian.go.id/kelompencapir/absen',
+    },
+    {
+      id: 'sscasn',
+      nama: 'SSCASN — Unduh Formasi Terfilter',
+      ket: 'Di Daftar Formasi SSCASN BKN, unduh formasi yang sudah difilter (mengikuti filter halaman, bisa multi-pilih) ke Excel, PDF, atau CSV ringan untuk analisis. Kolom persyaratan tidak diikutkan.',
+      situs: 'https://sscasn.bkn.go.id/daftar-formasi/',
     },
   ];
 

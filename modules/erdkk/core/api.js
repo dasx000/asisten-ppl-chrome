@@ -151,6 +151,26 @@
     return peta;
   }
 
+  /**
+   * Semua desa wilayah akun dari /api/wilayah (Master Data → Wilayah), lengkap dengan kecamatan & kabupaten.
+   * Return [{ kode, nama, kodeKecamatan, kecamatan, kabupaten }]. Tahun data wilayah terbaru yang dipakai bila ada beberapa.
+   */
+  async function wilayah(opsi = {}) {
+    const j = await ambilJson('/api/wilayah?draw=1&start=0&length=-1', opsi.fetch);
+    const daftar = Array.isArray(j) ? j : (j && (j.data || j.aaData)) || [];
+    const peta = new Map();
+    for (const x of daftar) {
+      if (!x || typeof x !== 'object') continue;
+      const kode = String(x.sub_district_code || '');
+      if (!KODE_DESA.test(kode) || !x.sub_district) continue;
+      const lama = peta.get(kode);
+      if (lama && Number(lama.thn || 0) > Number(x.thn || 0)) continue;
+      peta.set(kode, { kode, nama: String(x.sub_district).trim(), kodeKecamatan: String(x.district_code || kode.slice(0, 6)),
+        kecamatan: String(x.district || '').trim(), kabupaten: String(x.city || '').trim(), thn: x.thn });
+    }
+    return [...peta.values()].map(({ thn, ...w }) => w);
+  }
+
   /** Master Kelompok Tani wilayah akun (sumber menu Master Data → Kelompok Tani). */
   async function semuaPoktan(opsi = {}) {
     const j = await ambilJson('/api/poktan?draw=1&start=0&length=-1', opsi.fetch);
@@ -206,7 +226,7 @@
   const batal = (id, opsi) => kirimAksi('/api/batal-pengajuan',
     { id: String(id), sub_district_code: '', kelompokTani: '' }, 'pembatalan', opsi);
 
-  const api = { ServerSibuk, SesiHabis, ambilJson, fetchBatas, unikPerId, semuaPengajuan, semuaPoktan, namaDesa, desaDariJson, tokenHalaman, hapus, batal, PER_HALAMAN };
+  const api = { ServerSibuk, SesiHabis, ambilJson, fetchBatas, unikPerId, semuaPengajuan, semuaPoktan, namaDesa, wilayah, desaDariJson, tokenHalaman, hapus, batal, PER_HALAMAN };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ErdkkApi = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

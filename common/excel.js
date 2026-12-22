@@ -124,15 +124,16 @@
    * sheet: { nama, kolom: [lebar], baris: [[sel]], tinggi: {indeksBaris: pt}, gabung: ['A1:D1'],
    *          bekukan: jumlahBarisAtas, filter: 'A4:L4', lanskap: true, judulCetak: '4:4' }
    * Cetak selalu dimuat 1 halaman lebar (kertas A4).
-   * sel: null | nilai | { v, s: gaya }
+   * sel: null | nilai | { v, s: gaya, f: 'SUM(A1:A3)' } (f = rumus; v = nilai hasil yang ditampilkan sebelum dihitung ulang)
    */
   function xmlSheet(sh, gaya) {
     const baris = sh.baris.map((b, r) => {
       const sel = b.map((x, c) => {
         if (x == null) return '';
-        const { v, s } = typeof x === 'object' && !(x instanceof Date) ? x : { v: x };
+        const { v, s, f } = typeof x === 'object' && !(x instanceof Date) ? x : { v: x };
         const st = gaya.id(s);
         const a = alamat(r, c), sa = st ? ` s="${st}"` : '';
+        if (f) return `<c r="${a}"${sa}><f>${esc(f)}</f>${typeof v === 'number' && Number.isFinite(v) ? `<v>${v}</v>` : ''}</c>`;
         if (v == null || v === '') return st ? `<c r="${a}"${sa}/>` : '';
         if (typeof v === 'number' && Number.isFinite(v)) return `<c r="${a}"${sa}><v>${v}</v></c>`;
         return `<c r="${a}"${sa} t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;

@@ -1,0 +1,36 @@
+@charset "UTF-8";
+/* Tambahan gaya panel "Unduh Usulan CPCL" (di atas panel.css). */
+.fab-usulan { bottom: 70px; background: #fff; color: var(--hijau-tua); border: 1.5px solid var(--hijau); box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+.fab-usulan:hover { background: var(--hijau-muda); }
+.label-bagian { margin: 14px 0 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--teks-lemah); }
+.preset { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.preset button { padding: 6px 11px; border: 1px solid var(--garis-input); border-radius: 999px; background: #fff; font-size: 12.5px; font-weight: 600; }
+.preset button.aktif { border-color: var(--hijau); background: var(--hijau); color: #fff; }
+.ringkas { margin: 10px 0 4px; padding: 12px 14px; background: #fff; border: 1.25px solid var(--garis); border-radius: var(--radius-kartu); }
+.ringkas-angka b { font-size: 20px; color: var(--hijau-tua); margin-right: 4px; }
+.ringkas-chip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip.kuning { background: var(--kuning-muda); color: var(--kuning); }
+.dimensi { margin-bottom: 6px; background: #fff; border: 1.25px solid var(--garis); border-radius: 10px; overflow: hidden; }
+.dimensi-kepala { width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 0; background: none; text-align: left; font-weight: 700; }
+.dimensi-kepala > span:first-child { flex: 1; }
+.dimensi-ket { font-size: 12px; font-weight: 600; color: var(--teks-lemah); }
+.dimensi-ket.aktif { color: var(--oranye-tua); }
+.panah { color: var(--teks-lemah); }
+.dimensi-isi { padding: 0 12px 10px; border-top: 1px solid var(--garis); }
+.dimensi-alat { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.dimensi-alat input { flex: 1 1 160px; padding: 6px 10px; border: 1px solid var(--garis-input); border-radius: var(--radius); }
+.dimensi-alat button { padding: 4px 10px; border: 1px solid var(--garis-input); border-radius: var(--radius); background: #fff; font-size: 12px; }
+.dimensi-alat button:hover { border-color: var(--hijau); color: var(--hijau-tua); }
+.opsi { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+.opsi li label { display: flex; align-items: center; gap: 8px; padding: 4px 2px; cursor: pointer; font-size: 13px; }
+.opsi li label:hover { background: #fafbfc; }
+.opsi li.nol { opacity: .5; }
+.opsi input { accent-color: var(--hijau); flex: none; }
+.opsi-nama { flex: 1; word-break: break-word; }
+.opsi-n { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; color: var(--teks-lemah); font-size: 12px; }
+.st-tolak { color: var(--merah); font-weight: 600; }
+.st-lolos { color: var(--hijau-tua); font-weight: 600; }
+.st-draft { color: var(--abu); }
+.st-proses { color: var(--kuning); font-weight: 600; }
+.reset { margin-top: 8px; padding: 6px 12px; border: 1px dashed var(--garis-input); border-radius: var(--radius); background: none; font-size: 12.5px; color: var(--teks-lemah); }
+.reset:hover { color: var(--merah); border-color: var(--merah); }

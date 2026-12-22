@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Asisten PPL",
-  "version": "0.10.0",
-  "description": "Alat bantu tidak resmi untuk tugas penyuluh di berbagai aplikasi. Modul: SIMLUH (update anggota poktan dari Excel, download Cetak Excel anggota per desa), e-Banper (kuota program), e-RDKK (cek duplikasi, cek PT, rekap luas lahan, status upload poktan, unduh semua PDF cetak).",
+  "version": "0.15.0",
+  "description": "Alat bantu tidak resmi untuk tugas penyuluh di berbagai aplikasi. Modul: SIMLUH (update anggota poktan dari Excel, download Cetak Excel anggota per desa, cari nama petani di semua poktan dengan filter kampung), e-Banper (kuota program, unduh daftar usulan CPCL dengan filter lanjutan), e-RDKK (cek duplikasi, cek PT, rekap luas lahan, rekap kebutuhan pupuk, status upload poktan, unduh semua PDF cetak), Kelompencapir (buka filter kecamatan di halaman rekap), SSCASN (unduh formasi yang sudah difilter ke Excel, PDF, atau CSV).",
   "icons": {
     "16": "icons/ikon16.png",
     "48": "icons/ikon48.png",
@@ -45,7 +45,9 @@
         "common/modul.js",
         "common/excel.js",
         "modules/simluh/core/unduhpoktan.js",
-        "modules/simluh/content/unduhpoktan.js"
+        "modules/simluh/core/caripetani.js",
+        "modules/simluh/content/unduhpoktan.js",
+        "modules/simluh/content/caripetani.js"
       ],
       "run_at": "document_idle"
     },
@@ -71,7 +73,9 @@
         "common/excel.js",
         "modules/ebanper/core/kuota.js",
         "modules/ebanper/core/laporan.js",
-        "modules/ebanper/content/panel.js"
+        "modules/ebanper/core/usulan.js",
+        "modules/ebanper/content/panel.js",
+        "modules/ebanper/content/unduhusulan.js"
       ],
       "run_at": "document_idle"
     },
@@ -96,6 +100,39 @@
         "modules/erdkk/content/cetak.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://survey.pertanian.go.id/kelompencapir/rekap*"
+      ],
+      "js": [
+        "common/modul.js",
+        "modules/kelompencapir/content/filterkecamatan.js",
+        "modules/kelompencapir/content/filterkabupaten.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://survey.pertanian.go.id/kelompencapir/absen*"
+      ],
+      "js": [
+        "common/modul.js",
+        "modules/kelompencapir/content/absen.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://sscasn.bkn.go.id/daftar-formasi*"
+      ],
+      "js": [
+        "common/modul.js",
+        "common/excel.js",
+        "modules/sscasn/core/formasi.js",
+        "modules/sscasn/content/unduhformasi.js"
+      ],
+      "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
@@ -103,7 +140,8 @@
       "resources": [
         "modules/simluh/content/panel.css",
         "modules/simluh/content/dashboard.css",
-        "modules/simluh/content/unduhpoktan.css"
+        "modules/simluh/content/unduhpoktan.css",
+        "modules/simluh/content/caripetani.css"
       ],
       "matches": [
         "https://simluh.pertanian.go.id/*"
@@ -111,7 +149,8 @@
     },
     {
       "resources": [
-        "modules/ebanper/content/panel.css"
+        "modules/ebanper/content/panel.css",
+        "modules/ebanper/content/unduhusulan.css"
       ],
       "matches": [
         "https://ebanper.pertanian.go.id/*"
@@ -124,6 +163,22 @@
       ],
       "matches": [
         "https://*.pertanian.go.id/*"
+      ]
+    },
+    {
+      "resources": [
+        "modules/sscasn/content/unduhformasi.css"
+      ],
+      "matches": [
+        "https://sscasn.bkn.go.id/*"
+      ]
+    },
+    {
+      "resources": [
+        "modules/kelompencapir/page/absenhook.js"
+      ],
+      "matches": [
+        "https://survey.pertanian.go.id/*"
       ]
     }
   ]

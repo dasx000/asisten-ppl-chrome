@@ -124,6 +124,8 @@
     if (!st.buka) return;
     const fokus = akar.activeElement && akar.activeElement.name; // pertahankan fokus kolom cari saat mengetik
     const d = st.data;
+    const isiLama = laci.querySelector('.isi');
+    const posisi = isiLama ? isiLama.scrollTop : 0; // jaga posisi scroll saat panel digambar ulang (mis. buka rincian)
     laci.replaceChildren(
       h('header', { class: 'kepala' },
         h('div', {},
@@ -135,6 +137,8 @@
         sibuk() && viewProgres(),
         d && viewData(d)),
       viewAksi());
+    const isiBaru = laci.querySelector('.isi');
+    if (isiBaru && posisi) isiBaru.scrollTop = posisi;
     if (fokus) {
       const el = akar.querySelector(`[name="${fokus}"]`);
       if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); }

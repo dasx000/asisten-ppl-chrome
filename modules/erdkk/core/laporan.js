@@ -297,7 +297,121 @@
     return [s1, { nama: 'Ringkasan per Desa', kolom: [22, 12, 12, 12, 10], baris: rr, tinggi: { 0: 22, 3: 30 } }];
   }
 
-  const api = { susun, susunRekap, susunCekMt, susunUpload, waktu };
+  // ─── Rekap rencana kebutuhan pupuk bersubsidi (format rekap kabupaten) ─────
+  /**
+   * info: { tahun, kecamatan, kabupaten, waktu, filterTeks } · r: hasil ErdkkRekap.rekapPupuk
+   * Lembar "All KOMODITAS" (satu baris per komoditas) + satu lembar per komoditas (rincian per desa).
+   * Tata letak mengikuti template: kop baris 1–6, "Satuan Kg" baris 9, header baris 10–11, data mulai baris 12.
+   * JUMLAH PETANI (NIK) = NIK unik per komoditas/desa. Baris JUMLAH = SUM kolom (petani yang ada di >1 komoditas/desa
+   * terhitung lebih dari sekali); baris TOTAL TANPA DOBEL = jumlah petani sebenarnya. Kolom pupuk dinamis dari r.kolom.
+   */
+  function susunPupuk(info, r) {
+    const BARIS_DATA = 11; // indeks 0 → baris Excel 12
+    const kop = { bold: true, size: 13, align: 'center' };
+    const hd = { ...dasar, bold: true, align: 'center', wrap: true, fill: W.hijauMuda };
+    const nGaya = { ...dasar, fmt: '#,##0', align: 'right' };
+    const lGaya = { ...dasar, fmt: '#,##0.00', align: 'right' };
+    const tGaya = { bold: true, fill: W.hijauMuda };
+    const nP = r.kolom.length;
+    const H = kolomHuruf;
+
+    function kerangka(N, komoditas, kolNilai) {
+      const kosong = () => Array.from({ length: N }, () => null);
+      const baris = Array.from({ length: BARIS_DATA }, kosong);
+      baris[0][0] = isi('REKAP RENCANA KEBUTUHAN PUPUK BERSUBSIDI', kop);
+      baris[1][0] = isi(`TAHUN ${info.tahun || ''}`, kop);
+      // kolNilai: All → kolom B, per komoditas → kolom C (sama dengan template)
+      const label = (ri, l, v) => { baris[ri][0] = isi(l, { bold: true }); baris[ri][kolNilai] = isi(`: ${v || '-'}`, { bold: true }); };
+      label(3, 'KECAMATAN', info.kecamatan);
+      label(4, 'KABUPATEN', info.kabupaten);
+      if (komoditas) label(5, 'KOMODITAS', komoditas);
+      baris[6][0] = isi(`${info.filterTeks || ''} · diambil ${waktu(info.waktu)} dari e-RDKK`, { italic: true, size: 9, color: W.abu });
+      baris[8][Math.max(0, N - 2)] = isi('Satuan Kg', { italic: true, align: 'right' });
+      const gabung = [`A1:${H(N - 1)}1`, `A2:${H(N - 1)}2`];
+      if (N >= 2) gabung.push(`${H(N - 2)}9:${H(N - 1)}9`);
+      return { baris, kosong, gabung };
+    }
+    /** Header 2 baris: kolom tetap (digabung vertikal) + LUAS TANAM/(HA) + JENIS PUPUK di atas nama-nama pupuk. */
+    function header(t, tetap) {
+      const kLuas = tetap.length;
+      t.baris[9] = [...tetap.map((x) => isi(x, hd)), isi('LUAS TANAM', hd), ...(nP ? [isi('JENIS PUPUK', hd), ...Array(nP - 1).fill(isi('', hd))] : [])];
+      t.baris[10] = [...tetap.map(() => isi('', hd)), isi('(HA)', hd), ...r.kolom.map(([, l]) => isi(l, hd))];
+      tetap.forEach((_, c) => t.gabung.push(`${H(c)}10:${H(c)}11`));
+      if (nP > 1) t.gabung.push(`${H(kLuas + 1)}10:${H(kLuas + nP)}10`);
+    }
+    const sum = (kol, akhir, ada) => (ada ? `SUM(${H(kol)}${BARIS_DATA + 1}:${H(kol)}${akhir})` : undefined);
+    const tot = (v, gaya, f) => ({ v, s: { ...gaya, ...tGaya }, f });
+
+    // Lembar ringkasan semua komoditas: KOMODITAS | NIK | LUAS | pupuk…
+    const N1 = 3 + nP;
+    const a = kerangka(N1, '', 1);
+    header(a, ['KOMODITAS', 'JUMLAH PETANI (NIK)']);
+    for (const k of r.komoditas) {
+      a.baris.push([isi(k.komoditas, { ...dasar, bold: true }), isi(k.total.nik, nGaya), isi(k.total.luasTanam, lGaya),
+        ...r.kolom.map(([p]) => isi(k.total.pupuk[p] || 0, nGaya))]);
+    }
+    const akhir1 = a.baris.length;
+    const ada1 = r.komoditas.length > 0;
+    // Baris JUMLAH: semua kolom = SUM kolom di atasnya. Jumlah petani sebenarnya di baris TOTAL TANPA DOBEL.
+    a.baris.push([isi('JUMLAH', { ...dasar, ...tGaya, align: 'center' }), tot(r.komoditas.reduce((t, k) => t + k.total.nik, 0), nGaya, sum(1, akhir1, ada1)),
+      tot(r.total.luasTanam, lGaya, sum(2, akhir1, ada1)), ...r.kolom.map(([p], i) => tot(r.total.pupuk[p] || 0, nGaya, sum(3 + i, akhir1, ada1)))]);
+    const abuT = { ...dasar, italic: true, fill: W.abuMuda };
+    a.baris.push([isi('TOTAL TANPA DOBEL', { ...abuT, align: 'center' }), isi(r.tanpaDobel.nik, { ...abuT, fmt: '#,##0', align: 'right' }),
+      ...Array(1 + nP).fill(isi('', abuT))]);
+    a.baris.push(a.kosong());
+    [
+      'Keterangan:',
+      '• JUMLAH PETANI (NIK) = banyaknya petani yang menanam komoditas tersebut, dihitung dari NIK (bukan jumlah baris pengajuan).',
+      '  Satu petani yang punya beberapa baris pengajuan untuk komoditas yang sama tetap dihitung 1 orang.',
+      '• Baris JUMLAH = penjumlahan angka di atasnya. Petani yang menanam lebih dari satu komoditas (mis. jagung dan kopi)',
+      '  terhitung di tiap komoditasnya, sehingga angka ini lebih besar dari jumlah orang sebenarnya.',
+      '• TOTAL TANPA DOBEL = jumlah petani sebenarnya; setiap NIK hanya dihitung sekali walau menanam beberapa komoditas.',
+      '• Luas tanam = PT1 + PT2 + PT3 (ha). Kebutuhan pupuk = jumlah PT1–PT3 (kg). NPK FK = NPK Formula. Jenis pupuk mengikuti data e-RDKK.',
+      '• Alat bantu tidak resmi (Asisten PPL), bukan aplikasi Kementerian Pertanian.',
+    ].forEach((t, i) => { const x = a.kosong(); x[0] = isi(t, { size: 9, bold: i === 0, color: i ? W.abu : undefined }); a.baris.push(x); });
+    const lembar = [{ nama: 'All KOMODITAS', kolom: [20, 14, 13, ...r.kolom.map(() => 13)], baris: a.baris, gabung: a.gabung,
+      tinggi: { 0: 20, 1: 20, 9: 30 }, judulCetak: '10:11' }];
+
+    // Satu lembar per komoditas: NO | DESA | NIK | LUAS | pupuk…
+    const N2 = 4 + nP;
+    for (const k of r.komoditas) {
+      const b = kerangka(N2, k.komoditas, 2);
+      header(b, ['NO', 'DESA', 'JUMLAH PETANI (NIK)']);
+      k.desa.forEach((d, i) => {
+        b.baris.push([isi(i + 1, { ...dasar, align: 'center' }), isi(d.nama, dasar), isi(d.nik, nGaya), isi(d.luasTanam, lGaya),
+          ...r.kolom.map(([p]) => isi(d.pupuk[p] || 0, nGaya))]);
+      });
+      const akhir = b.baris.length;
+      const ada = k.desa.length > 0;
+      b.baris.push([isi('JUMLAH', { ...dasar, ...tGaya, align: 'center' }), isi('', { ...dasar, ...tGaya }),
+        tot(k.desa.reduce((t, d) => t + d.nik, 0), nGaya, sum(2, akhir, ada)), tot(k.total.luasTanam, lGaya, sum(3, akhir, ada)),
+        ...r.kolom.map(([p], i) => tot(k.total.pupuk[p] || 0, nGaya, sum(4 + i, akhir, ada)))]);
+      b.gabung.push(`A${akhir + 1}:B${akhir + 1}`);
+      b.baris.push([isi('TOTAL TANPA DOBEL', { ...abuT, align: 'center' }), isi('', abuT), isi(k.total.nik, { ...abuT, fmt: '#,##0', align: 'right' }),
+        ...Array(1 + nP).fill(isi('', abuT))]);
+      b.gabung.push(`A${akhir + 2}:B${akhir + 2}`);
+      b.baris.push(b.kosong());
+      [
+        'Keterangan:',
+        `• JUMLAH PETANI (NIK) = banyaknya petani di desa tersebut yang menanam ${k.komoditas}, dihitung dari NIK (bukan jumlah baris pengajuan).`,
+        '  Satu petani yang punya beberapa baris pengajuan di desa yang sama tetap dihitung 1 orang.',
+        '• Baris JUMLAH = penjumlahan angka per desa. Petani yang terdaftar di lebih dari satu desa terhitung di tiap desanya.',
+        `• TOTAL TANPA DOBEL = jumlah petani ${k.komoditas} sebenarnya se-kecamatan; setiap NIK hanya dihitung sekali.`,
+        '• Luas tanam = PT1 + PT2 + PT3 (ha). Kebutuhan pupuk = jumlah PT1–PT3 (kg).',
+      ].forEach((t, i) => { const x = b.kosong(); x[0] = isi(t, { size: 9, bold: i === 0, color: i ? W.abu : undefined }); b.baris.push(x); });
+      lembar.push({ nama: k.komoditas, kolom: [5, 22, 14, 12, ...r.kolom.map(() => 12)], baris: b.baris, gabung: b.gabung,
+        tinggi: { 0: 20, 1: 20, 9: 30 }, judulCetak: '10:11' });
+    }
+    return lembar;
+  }
+
+  function kolomHuruf(i) { // 0 → A, 26 → AA
+    let s = '';
+    for (i++; i > 0; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + ((i - 1) % 26)) + s;
+    return s;
+  }
+
+  const api = { susun, susunRekap, susunCekMt, susunUpload, susunPupuk, waktu };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ErdkkLaporan = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

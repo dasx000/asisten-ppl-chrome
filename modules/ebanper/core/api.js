@@ -47,6 +47,30 @@
     }
   }
 
+  /** GET potongan HTML (mis. tabel Daftar Usulan) dengan ulang otomatis untuk error sementara. */
+  async function ambilHtml(path, fetchFn = root.fetch && root.fetch.bind(root)) {
+    for (let i = 0; ; i++) {
+      let r;
+      try {
+        r = await fetchFn(path, {
+          credentials: 'include', cache: 'no-store',
+          headers: { Accept: 'text/html, */*', 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        if (r.status >= 500) throw new ServerSibuk(`server e-Banper sedang bermasalah (HTTP ${r.status})`);
+      } catch (e) {
+        const sementara = e instanceof ServerSibuk || e instanceof TypeError;
+        if (!sementara) throw e;
+        const pesan = e instanceof ServerSibuk ? e.message : 'koneksi ke e-Banper terputus';
+        if (i >= JEDA_ULANG.length) throw new ServerSibuk(`${pesan}, sudah dicoba ${i + 1}x. Coba lagi nanti.`);
+        await tidur(JEDA_ULANG[i]);
+        continue;
+      }
+      if (r.status === 401 || r.status === 419 || /\/login(\?|$)/.test(r.url || '')) throw new SesiHabis();
+      if (!r.ok) throw new Error(`Respons server tidak dikenali (HTTP ${r.status})`);
+      return r.text();
+    }
+  }
+
   const buat = (fetchFn) => {
     const J = (p) => ambilJson(p, fetchFn);
     return {
@@ -60,7 +84,7 @@
     };
   };
 
-  const api = { ServerSibuk, SesiHabis, ambilJson, buat, ...(typeof fetch !== 'undefined' ? buat() : {}) };
+  const api = { ServerSibuk, SesiHabis, ambilJson, ambilHtml, buat, ...(typeof fetch !== 'undefined' ? buat() : {}) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.EbanperApi = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

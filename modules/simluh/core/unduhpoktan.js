@@ -28,7 +28,7 @@
 
   /**
    * Urai tabel #tblPoktan dari HTML halaman listpoktan (server mengirim semua baris; DataTables hanya memecah halaman).
-   * Return [{ nama, id, jumlah, desa, ketua, ip }]
+   * Return [{ nama, id, jumlah, desa, ketua, ip, url }]  (url = halaman daftar anggota poktan)
    */
   function uraiDaftar(doc) {
     const tabel = doc.getElementById('tblPoktan') || doc.querySelector('table');
@@ -37,7 +37,8 @@
       const td = tr.querySelectorAll('td');
       if (td.length < 6) continue;
       const link = td[1].querySelector('a[href*="listpoktananggota"]');
-      const ip = link ? new URL(link.getAttribute('href'), 'https://simluh.pertanian.go.id/').searchParams.get('ip') : '';
+      const urlAnggota = link ? new URL(link.getAttribute('href'), 'https://simluh.pertanian.go.id/') : null;
+      const ip = urlAnggota ? urlAnggota.searchParams.get('ip') : '';
       if (!ip) continue;
       const toggle = td[1].querySelector('.dropdown-toggle, a');
       hasil.push({
@@ -47,6 +48,7 @@
         desa: desaKey(td[4].textContent),
         ketua: rapi(td[5].textContent),
         ip,
+        url: urlAnggota.href,
       });
     }
     return hasil;
