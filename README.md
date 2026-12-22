@@ -1,16 +1,17 @@
 # Asisten PPL
 
-Ekstensi Chrome/Edge untuk mempercepat pekerjaan penyuluh pertanian (PPL) di **SIMLUH**, **e-RDKK**, **e-Banper**, **Kelompencapir**, dan **SSCASN**.
+Ekstensi Chrome/Edge untuk mempercepat pekerjaan penyuluh pertanian (PPL) di **e-RDKK**, **e-Banper**, **Kelompencapir**, dan **SSCASN**.
+Modul **SIMLUH** kini non-aktif karena web SIMLUH sudah migrasi ke aplikasi baru (kodenya tetap disimpan).
 Cukup pasang, login seperti biasa, lalu tombol/kartu bantuan muncul sendiri di halaman aplikasinya.
 
 ## Fitur singkat
 
 | Aplikasi | Fitur | Fungsi |
 |---|---|---|
-| SIMLUH | Update dari Excel | Ubah/tambah banyak anggota poktan sekaligus dari file Cetak Excel |
-| SIMLUH | Cari Petani | Cari nama (atau NIK / No HP) anggota di semua poktan kecamatan, dengan filter kampung |
-| SIMLUH | Download Poktan | Unduh Cetak Excel anggota semua poktan per desa (1 ZIP) |
-| SIMLUH | Rekap Luas Lahan | Dashboard luas & jumlah petani per komoditas dan per desa |
+| SIMLUH *(non-aktif)* | Update dari Excel | Ubah/tambah banyak anggota poktan sekaligus dari file Cetak Excel |
+| SIMLUH *(non-aktif)* | Cari Petani | Cari nama (atau NIK / No HP) anggota di semua poktan kecamatan, dengan filter kampung |
+| SIMLUH *(non-aktif)* | Download Poktan | Unduh Cetak Excel anggota semua poktan per desa (1 ZIP) |
+| SIMLUH *(non-aktif)* | Rekap Luas Lahan | Dashboard luas & jumlah petani per komoditas dan per desa |
 | e-RDKK | Cek Duplikasi | Cari data ter-upload 2x di semua status, lalu hapus/batal salinannya |
 | e-RDKK | Cek PT | Pengajuan yang jumlah PT-nya beda dari kebiasaan daerah Anda, batal/hapus massal |
 | e-RDKK | Status Upload | Poktan yang sudah/belum upload RDKK per desa |
@@ -49,7 +50,11 @@ lalu buka `chrome://extensions` dan klik tombol ↻ (Reload) pada Asisten PPL.
 
 ---
 
-## Modul SIMLUH
+## Modul SIMLUH (non-aktif)
+
+> **⚠ Non-aktif:** web SIMLUH saat ini sudah migrasi ke aplikasi baru, sehingga fitur-fitur SIMLUH di bawah ini
+> tidak relevan lagi. Kodenya tetap disimpan di ekstensi sebagai arsip/rujukan, tetapi tidak dipelihara dan
+> kemungkinan besar tidak berfungsi di aplikasi baru.
 
 ### Update dari Excel
 
@@ -348,7 +353,7 @@ popup/                   menu saat ikon ekstensi diklik
 lib/xlsx.full.min.js     SheetJS 0.20.3 (Apache-2.0, lihat lib/LICENSE-sheetjs.txt), dipakai bersama
 icons/
 modules/
-  simluh/
+  simluh/                (non-aktif: web SIMLUH sudah migrasi ke aplikasi baru, kode disimpan sebagai arsip)
     core/aturan.js       membaca file & aturan validasi (terjemahan scripts/run_simluh.py DASBOT), tanpa jaringan
     core/api.js          request ke SIMLUH dengan sesi login browser, token CSRF dipasang sendiri
     core/proses.js       alur periksa → kirim untuk mode ubah/tambah
