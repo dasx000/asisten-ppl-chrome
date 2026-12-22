@@ -21,6 +21,7 @@ Cukup pasang, login seperti biasa, lalu tombol/kartu bantuan muncul sendiri di h
 | e-Banper | Unduh Usulan CPCL | Semua daftar usulan dengan filter multi-pilih (mis. kecuali Draft & Rejected) ke Excel |
 | Kelompencapir | Filter Kecamatan | Buka filter Kecamatan di halaman Rekap untuk melihat kecamatan lain se-kabupaten |
 | Kelompencapir | Filter Kabupaten | Buka filter Kabupaten di halaman Rekap untuk melihat kabupaten lain se-provinsi (daftar kecamatan menyesuaikan) |
+| Kelompencapir | Filter Absensi | Buka filter Kabupaten → Kecamatan → Desa di halaman Absensi, tabel ikut wilayah yang dipilih |
 | SSCASN | Unduh Formasi | Di Daftar Formasi, unduh formasi yang sudah difilter (ikut filter halaman + filter multi-pilih) ke **Excel**, **PDF**, atau **CSV ringan** (hemat token untuk dianalisis AI). Kolom persyaratan tidak diikutkan |
 
 Semua berjalan di browser dengan akun Anda sendiri: tanpa server, tanpa menyimpan password, dan tidak ada data yang
@@ -289,6 +290,50 @@ Di menu **Cetak Data** muncul kartu **Unduh Semua PDF (ZIP)** di bawah tabel baw
   RDKK komoditas terpilih; daftar lengkap ada/belum di `REKAP POKTAN.csv` dalam ZIP.
 - Perkiraan: ±15 detik per desa.
 
+## Modul Kelompencapir
+
+Aktif di `survey.pertanian.go.id/kelompencapir`. Bawaannya, dropdown wilayah dikunci ke wilayah akun sendiri;
+modul ini membukanya supaya bisa melihat wilayah lain. Daftar wilayah diambil dari API wilayah milik situs. Hanya
+membaca, tidak ada data yang diubah atau dikirim. Dropdown yang sudah dibuka diberi tanda **🔓 Asisten PPL**.
+
+### Filter Kecamatan & Kabupaten (halaman Rekap)
+
+- **Filter Kecamatan**: dropdown Kecamatan berisi semua kecamatan di kabupaten Anda. Saat kecamatan diganti, situs
+  sendiri yang memuat ulang daftar desa dan datanya.
+- **Filter Kabupaten**: dropdown Kabupaten berisi semua kabupaten se-provinsi. Saat kabupaten diganti, daftar
+  kecamatan dimuat ulang untuk kabupaten itu, lalu desa dan datanya ikut menyesuaikan.
+- Kedua filter punya saklar sendiri di popup ekstensi.
+
+### Filter Absensi (halaman Absensi)
+
+- Dropdown **Kabupaten → Kecamatan → Desa** dibuka dan diisi berjenjang (pilihan "Semua" tersedia di tiap tingkat).
+- Halaman Absensi memaku wilayah di dalam permintaan tabelnya, jadi mengganti dropdown biasanya tidak berpengaruh.
+  Modul ini memasang pengait kecil (`page/absenhook.js`) yang mengganti parameter wilayah permintaan tabel sesuai
+  dropdown, lalu memuat ulang tabel setiap filter diganti.
+- Saat modul dimatikan dari popup, dropdown dikembalikan seperti semula dan pengait berhenti bekerja.
+
+## Modul SSCASN
+
+### Unduh Formasi (halaman Daftar Formasi)
+
+Situs SSCASN tidak bisa mengunduh formasi yang sudah difilter. Di `sscasn.bkn.go.id/daftar-formasi` muncul tombol
+**⬇ Unduh Formasi** yang membuka panel samping.
+
+1. Semua formasi diambil dari API publik yang sama dengan halaman (`/portal/api/spf`, hanya GET).
+2. Filter yang sedang aktif di halaman diikuti otomatis sebisanya (lokasi, jenis formasi, jabatan, pendidikan, dll.).
+   Kalau jumlahnya beda dengan halaman, panel memberi peringatan; klik **↻ Ikuti filter halaman** untuk menyamakan.
+3. Persempit lagi dengan kata kunci (jabatan/instansi/lokasi), kata kunci pendidikan (mis. *agroteknologi*), dan
+   filter rinci multi-pilih: Seleksi/Event, Jenis Pengadaan, Periode, Jenis Formasi, Instansi, Lokasi Formasi,
+   Nama Jabatan, Formasi Disabilitas.
+4. Pilih format unduhan:
+   - **Excel**: lembar **Formasi**, **Ringkasan**, dan **Filter** (filter yang dipakai).
+   - **PDF**: tabel siap cetak lanskap dibuka di jendela baru; pilih *Simpan sebagai PDF* di jendela cetak
+     (izinkan pop-up untuk sscasn.bkn.go.id).
+   - **CSV ringan**: teks polos tanpa gaya, paling hemat token untuk dianalisis AI. Uraian tugas (jobdesc) bisa
+     disertakan atau tidak, dan kolom pendidikan bisa dipilih Lengkap / Ringkas / Tidak ikut (≤ 30 formasi
+     otomatis ditulis lengkap).
+- Kolom persyaratan sengaja tidak diikutkan.
+
 ---
 
 ## Untuk pengembang
@@ -337,6 +382,15 @@ modules/
     content/panel.js     panel Asisten e-RDKK bertab (Shadow DOM), data tidak disimpan
     content/panel.css
     content/cetak.js / .css  kartu Unduh Semua PDF di halaman Cetak Data
+    test/                test Node (tidak ikut ZIP)
+  kelompencapir/
+    content/filterkecamatan.js  buka dropdown Kecamatan di halaman Rekap (semua kecamatan se-kabupaten)
+    content/filterkabupaten.js  buka dropdown Kabupaten di halaman Rekap (semua kabupaten se-provinsi)
+    content/absen.js     filter Kabupaten → Kecamatan → Desa di halaman Absensi + muat ulang tabel
+    page/absenhook.js    pengait di konteks halaman: ganti parameter wilayah permintaan DataTable Absensi
+  sscasn/
+    core/formasi.js      ambil formasi dari API publik, filter multi-pilih, susun Excel / PDF (HTML cetak) / CSV
+    content/unduhformasi.js / .css  tombol & panel Unduh Formasi di Daftar Formasi (Shadow DOM)
     test/                test Node (tidak ikut ZIP)
 ```
 
